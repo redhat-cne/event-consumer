@@ -2,6 +2,9 @@
 
 This directory contains examples of how to use the standalone cloud-event-consumer with authentication features including mTLS and OAuth.
 
+
+Remote callbacks require every enabled authentication check. In this example, peers in the local network namespace are exempt on loopback. Protected publisher API requests require credentials even on loopback.
+
 ## Files
 
 - `main.go` - Main consumer application with authentication support

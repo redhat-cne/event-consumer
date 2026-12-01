@@ -22,7 +22,7 @@ This mode skips automatic subscriptions and CurrentState polling.
 Deployments initially default to plaintext for compatibility. Set SECURED=true
 for full mTLS and OAuth. Use the same JSON options as CEPv1:
 enableMTLS, enableOAuth, requiredAudiences, certificate paths, service account
-token path, tlsMinVersion and tlsCipherSuites. Both enabled mechanisms must pass.
+token path, tlsMinVersion and tlsCipherSuites. Both enabled mechanisms must pass on remote callbacks. The example callback listener exempts loopback peers in its network namespace. Both publisher implementations check protected requests from every source.
 Client CA material is published to ptp-event-publisher-client-ca; the operator
 merges trust without overwriting the injected Service CA or stopping the operator.
 

@@ -239,16 +239,10 @@ func initializeAuthentication() error {
 	return nil
 }
 
-// callbackAuthMiddleware enforces on the consumer's inbound callback endpoints
-// (/event, /ack/event) the same authentication the publisher enforces on its
-// APIs: a same-pod loopback caller is trusted, otherwise every enabled mechanism
-// must pass - a verified client certificate when mTLS is enabled and a valid
-// bearer token (Kubernetes TokenReview) when OAuth is enabled. This closes the
-// O-RAN CR-0003 clause 4.1.1 gap for a consumer in a separate POD/VM: the pushed
-// CloudEvent is authenticated, not merely transported over TLS. It mirrors
-// rest-api's combinedAuthMiddleware, so CreateServerTLSConfig can keep
-// VerifyClientCertIfGiven (allowing OAuth-only and loopback) while presented
-// certificates are still required here when mTLS is on.
+// callbackAuthMiddleware verifies the configured credentials on remote callbacks.
+// This example exempts peers in the local network namespace. A loopback address
+// alone cannot identify which process originated the request.
+
 func callbackAuthMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		// No authentication configured: plain-HTTP callback, pass through.
@@ -256,7 +250,7 @@ func callbackAuthMiddleware(next http.Handler) http.Handler {
 			next.ServeHTTP(w, req)
 			return
 		}
-		// Trusted loopback fast-path (same-pod producer self-call).
+		// Compatibility exception for callbacks from a loopback peer.
 		if isLoopbackRemoteAddr(req.RemoteAddr) {
 			next.ServeHTTP(w, req)
 			return
@@ -296,7 +290,7 @@ func callbackAuthMiddleware(next http.Handler) http.Handler {
 }
 
 // isLoopbackRemoteAddr reports whether an http.Request RemoteAddr is a loopback
-// address (a same-pod caller), which is trusted and exempt from callback auth.
+// address in the listener’s network namespace.
 func isLoopbackRemoteAddr(remoteAddr string) bool {
 	host, _, err := net.SplitHostPort(remoteAddr)
 	if err != nil {

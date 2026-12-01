@@ -7,7 +7,7 @@ This document provides information about certificate setup for the cloud event c
 If you're running on OpenShift with Service CA operator (recommended), the certificates are automatically set up when you run:
 
 ```bash
-make deploy-consumer
+make deploy-consumer SECURED=true
 ```
 
 The deployment will:

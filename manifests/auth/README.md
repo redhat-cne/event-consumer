@@ -85,8 +85,7 @@ oc logs deployment/cloud-consumer-deployment -n cloud-events
 - `Client certificate required` means the caller did not present a certificate
   signed by a CA in the server trust bundle.
 - `Invalid OAuth token` means TokenReview rejected the token or its audience.
-- Certificate and trust files are loaded at process startup. Restart the
-  affected workload after rotation.
+- The consumer needs a restart after its mounted TLS files change. The native CEPv2 publisher reloads its own mounted CA and keypairs in place.
 
 ## Security Boundaries
 
@@ -103,7 +102,7 @@ oc logs deployment/cloud-consumer-deployment -n cloud-events
 ## Cleanup
 
 ```bash
-make undeploy-consumer
+make undeploy-consumer SECURED=true
 ```
 
 Cleanup removes the selected consumer overlay. Publisher-side client credentials
