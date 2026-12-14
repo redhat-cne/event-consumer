@@ -38,14 +38,13 @@ var (
 
 // Rest client to make http request
 type Rest struct {
-	client     http.Client
-	authClient *auth.AuthenticatedClient
+	client *http.Client
 }
 
 // New get new rest client
 func New() *Rest {
 	return &Rest{
-		client: http.Client{
+		client: &http.Client{
 			Timeout: httpTimeout,
 		},
 	}
@@ -54,7 +53,7 @@ func New() *Rest {
 // NewWithInsecureSkipVerify creates a new rest client that skips certificate verification
 func NewWithInsecureSkipVerify() *Rest {
 	return &Rest{
-		client: http.Client{
+		client: &http.Client{
 			Timeout: httpTimeout,
 			Transport: &http.Transport{
 				TLSClientConfig: &tls.Config{
@@ -73,8 +72,7 @@ func NewAuthenticated(authConfig *auth.AuthConfig) (*Rest, error) {
 	}
 
 	return &Rest{
-		client:     *authClient.GetClient(),
-		authClient: authClient,
+		client: authClient,
 	}, nil
 }
 
@@ -111,11 +109,7 @@ func (r *Rest) Post(url *types.URI, data []byte) (int, error) {
 	request.Header.Set("content-type", "application/json")
 
 	var response *http.Response
-	if r.authClient != nil {
-		response, err = r.authClient.Do(request)
-	} else {
-		response, err = r.client.Do(request)
-	}
+	response, err = r.client.Do(request)
 
 	if err != nil {
 		log.Error("error in post response")
@@ -151,11 +145,7 @@ func (r *Rest) PostWithReturnContext(ctx context.Context, url *types.URI, data [
 	request.Header.Set("content-type", "application/json")
 
 	var res *http.Response
-	if r.authClient != nil {
-		res, err = r.authClient.Do(request)
-	} else {
-		res, err = r.client.Do(request)
-	}
+	res, err = r.client.Do(request)
 
 	if err != nil {
 		log.Errorf("error in post response to %s: %v", url, err)
@@ -169,11 +159,11 @@ func (r *Rest) PostWithReturnContext(ctx context.Context, url *types.URI, data [
 	if readErr != nil {
 		return http.StatusBadRequest, nil
 	}
-	if r.authClient != nil && res.StatusCode == http.StatusUnauthorized {
+	if res.StatusCode == http.StatusUnauthorized {
 		// The publisher may have reloaded its client CA since this TLS
 		// connection was opened. Drain the idle pool after reading the
 		// response so the next subscription attempt negotiates TLS again.
-		r.authClient.GetClient().CloseIdleConnections()
+		r.client.CloseIdleConnections()
 	}
 	return res.StatusCode, body
 }
@@ -190,11 +180,7 @@ func (r *Rest) Put(url *types.URI) int {
 	request.Header.Set("content-type", "application/json")
 
 	var res *http.Response
-	if r.authClient != nil {
-		res, err = r.authClient.Do(request)
-	} else {
-		res, err = r.client.Do(request)
-	}
+	res, err = r.client.Do(request)
 
 	if err != nil {
 		log.Errorf("error in put response to %s: %v", url, err)
@@ -219,11 +205,7 @@ func (r *Rest) DeleteContext(ctx context.Context, url *types.URI) int {
 	request.Header.Set("content-type", "application/json")
 
 	var res *http.Response
-	if r.authClient != nil {
-		res, err = r.authClient.Do(request)
-	} else {
-		res, err = r.client.Do(request)
-	}
+	res, err = r.client.Do(request)
 
 	if err != nil {
 		log.Errorf("error in delete response to %s: %v", url, err)
@@ -247,11 +229,7 @@ func (r *Rest) GetContext(ctx context.Context, url *types.URI) (int, []byte, err
 	request.Header.Set("content-type", "application/json")
 
 	var res *http.Response
-	if r.authClient != nil {
-		res, err = r.authClient.Do(request)
-	} else {
-		res, err = r.client.Do(request)
-	}
+	res, err = r.client.Do(request)
 
 	if err != nil {
 		return http.StatusBadRequest, nil, fmt.Errorf("error in get response to %s: %v", url, err)
