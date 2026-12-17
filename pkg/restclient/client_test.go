@@ -26,7 +26,7 @@ func TestSubscriptionRetryUsesFreshTLSConnectionAfterUnauthorized(t *testing.T) 
 		t.Fatal(err)
 	}
 	// Reuse the TLS transport that trusts the test server.
-	client.authClient.GetClient().Transport = server.Client().Transport
+	client.client.Transport = server.Client().Transport
 	endpoint, err := url.Parse(server.URL + "/subscriptions")
 	if err != nil {
 		t.Fatal(err)
